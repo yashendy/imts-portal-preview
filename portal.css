@@ -550,6 +550,36 @@
 .cert-patch { background: #fff; padding: 0.55cqw 1.5cqw; }
 .cert-exam-line { font-family: 'Amiri', serif; font-weight: 700; font-size: 2.05cqw; color: #111; white-space: nowrap; }
 .cert-grade-line { font-family: 'Amiri', serif; font-weight: 700; font-size: 1.7cqw; color: #111; white-space: nowrap; }
+.imts-landscape-cert.cert-template-mode{min-width:0}
+.cert-template-mode .hand-ink-ar{gap:0 .8cqw}
+.portal-cta{display:inline-block;background:var(--teal);color:white;border-radius:.45rem;padding:.55rem 1rem;font-weight:700;text-decoration:none}
+@media print {
+ body:has(#official-certificate-paper) #app .notice{display:none!important}
+ .imts-landscape-cert.cert-template-mode{max-width:none;margin:0 auto!important;break-inside:avoid}
+}
+
+/* ملخص "نظرة سريعة" في لوحة المدير */
+.statgrid{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.stat{flex:1 1 130px;background:#f0f7fa;border:1px solid #d4e4ec;border-radius:10px;padding:8px 10px;text-align:center}
+.stat b{display:block;font-size:1.45rem;color:#0c4a6e;line-height:1.2}
+.stat.hot{background:#fff7ed;border-color:#fdba74}
+.stat.hot b{color:#c2410c}
+
+/* الكود المختصر على الشهادة */
+.cert-shortcode-pos{font-family:monospace;font-weight:700;font-size:1.3cqw;color:#0c4a6e;direction:ltr;display:inline-block}
+
 .errorlist{border:1px solid #c62828;border-radius:8px;padding:8px 12px;margin:8px 0;background:#fdecea}
 .errorlist .tag{color:#c62828;font-weight:700}
 .errorlist .list{margin:4px 0;padding-inline-start:20px}
+
+.cert-verification-ids{display:grid;justify-items:center;gap:.07cqw;line-height:1.12;background:#fff;padding:.16cqw .5cqw}
+.cert-verification-ids .cert-serial-pos{font-size:.83cqw;white-space:nowrap}
+.cert-year{white-space:nowrap}
+.cert-zoom{display:none}
+@media screen and (max-width: 820px){
+ .cert-zoom{display:inline-block}
+ .cert-enlarged .imts-landscape-cert.cert-template-mode{min-width:800px}
+}
+#app .hint:empty{display:none}
+/* Keep the title patches proportional too: default body line height covers nearby text on a phone. */
+.cert-patch{font-size:2cqw;line-height:1.16;padding-block:.85cqw}
