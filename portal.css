@@ -516,3 +516,37 @@
  .imts-landscape-cert{box-shadow:none!important;margin:0 auto!important;min-width:0!important}
  .imts-landscape-cert,.imts-landscape-cert *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
 }
+
+/* ===== قالب الشهادة المولّد بالصورة مع الحقول الديناميكية فوقه ===== */
+.imts-landscape-cert.cert-template-mode {
+    padding: 0;
+    border: none;
+    border-radius: 0;
+    background: #fff;
+    box-shadow: none;
+    aspect-ratio: 3 / 2;
+    container-type: inline-size;
+    overflow: hidden;
+}
+.imts-landscape-cert.cert-template-mode::before { display: none; }
+.cert-template-img { width: 100%; height: 100%; object-fit: fill; display: block; }
+.cert-qr-img { width: 100%; height: auto; display: block; image-rendering: pixelated; }
+.verify-badge { font-weight: 700; padding: 8px 14px; border-radius: 8px; margin-bottom: 10px; text-align: center; }
+.verify-badge-valid { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+.cert-field { position: absolute; transform: translate(-50%, -50%); text-align: center; }
+.cert-seal-overlay { width: 100%; height: auto; display: block; border-radius: 50%; }
+.cert-sign-overlay { width: 100%; height: auto; display: block; }
+.cert-hand-lg { font-size: 2.35cqw; }
+.cert-hand-md { font-size: 1.7cqw; }
+.cert-template-mode .hand-score-pen { font-size: 3.1cqw; }
+.cert-template-mode .hand-score-pen.total-pen { font-size: 3.5cqw; }
+.cert-statement-pos { font-size: 1.85cqw; white-space: nowrap; }
+.cert-serial-pos { font-size: 1.05cqw; background: none; padding: 0; border-radius: 0; color: #333; }
+@media print{
+ .imts-landscape-cert.cert-template-mode{width:287mm!important;height:auto!important}
+}
+
+/* سطرا العنوان فوق القالب (نص ديناميكي على خلفية بيضاء) */
+.cert-patch { background: #fff; padding: 0.55cqw 1.5cqw; }
+.cert-exam-line { font-family: 'Amiri', serif; font-weight: 700; font-size: 2.05cqw; color: #111; white-space: nowrap; }
+.cert-grade-line { font-family: 'Amiri', serif; font-weight: 700; font-size: 1.7cqw; color: #111; white-space: nowrap; }
