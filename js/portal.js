@@ -2,6 +2,7 @@ import {createClient} from './supabase-client.js';
 import {SUPABASE_CONFIG as cfg} from './db-config.js';
 import {stateLabels,roles,normalizeDigits,scoreInput,scheduledIso} from './portal-utils.js';
 import {qrDataUri} from './qr.js';
+import {parseRoster,parseScores,readExcelRows,downloadSheet,pickExcelFile} from './excel.js';
 
 const sb=createClient(cfg.url,cfg.publishableKey,{auth:{detectSessionInUrl:false}});
 const root=document.querySelector('#app'), nav=document.querySelector('#nav'), route=document.body.dataset.route;
@@ -111,6 +112,26 @@ async function readSheet(sh,d){
    return pending.length;
   }
   view.append(row(action('حفظ الدرجات',async()=>{const n=await save();await refresh();addNotice(`تم حفظ ${n} تعديل.`);}),action('حفظ وإرسال للمشرف',async()=>{if(!window.confirm('تبعت الكشف للمشرف؟ التعديل هيتقفل لحد ما يرجع لك.'))return addNotice('لم يتم الإرسال.');await save();await move('submit');},true)));
+  const cs=by(d.classSubjects,sh.class_subject_id),subj=by(d.subjects,cs?.subject_id),excelSlot=node('div');
+  function showErrors(list){excelSlot.replaceChildren(node('div',{class:'errorlist'},node('p',{class:'tag'},`اتلغى الاستيراد. صحّح ${list.length} خطأ وحاول تاني:`),node('ul',{class:'list'},list.slice(0,20).map(x=>node('li',{},`السطر ${x.line}: ${x.msg}`))),list.length>20?hint(`...و ${list.length-20} خطأ كمان.`):null));}
+  async function exportSheet(){
+   const aoa=[['رقم الجلوس','الطالب','الدرجة'],...entries.map(({e,r})=>[e.seat_number,by(students,e.student_id)?.full_name||'',r?.outcome==='absent'?'غ':(r?.mark??'')])];
+   await downloadSheet(`IMTS_${titleFor(sh,d)}_${new Date().toISOString().slice(0,10)}.xlsx`,'الدرجات',aoa);
+   addNotice('تم تنزيل الكشف.');
+  }
+  async function importScores(file){
+   let rows;try{rows=await readExcelRows(file);}catch(err){addNotice(err.message,true);return;}
+   const parsed=parseScores(rows,{max,subject:{code:subj?.code,name_ar:cs?.label_ar||subj?.name_ar,name_languages:cs?.label_languages||subj?.name_languages},knownSeats:new Set(enrs.map(e=>e.seat_number))});
+   if(parsed.fatal){addNotice(parsed.fatal,true);return;}
+   if(parsed.errors.length){showErrors(parsed.errors);addNotice('اتلغى الاستيراد بسبب أخطاء في الملف.',true);return;}
+   if(!parsed.ok.length){addNotice(`مفيش درجات في الملف (${parsed.skipped} خانة فاضية اتخطّت).`);return;}
+   const bySeat=new Map(enrs.map(e=>[e.seat_number,e.id]));
+   const pending=parsed.ok.map(x=>({enrollment_id:bySeat.get(x.seat),outcome:x.outcome,mark:x.mark}));
+   if(!window.confirm(`استيراد ${pending.length} درجة من الملف؟${parsed.skipped?` (${parsed.skipped} خانة فاضية هتتخطى)`:''}`)){addNotice('لم يتم الاستيراد.');return;}
+   await rpc('save_scores',{p_sheet:sh.id,p_rows:pending});
+   excelSlot.replaceChildren();await refresh();addNotice(`تم استيراد ${pending.length} درجة من Excel.`);
+  }
+  view.append(row(action('تنزيل الكشف Excel',exportSheet,true),action('استيراد درجات من Excel',()=>pickExcelFile(f=>importScores(f)),true)),excelSlot);
  }
  if(profile.role==='supervisor'&&['submitted','returned_supervisor'].includes(sh.state)){
   view.append(row(action('اعتماد ورفع للمدير',()=>move('approve_review'))),form([label('سبب الرجوع',input('reason',{maxlength:2000}))],fd=>move('return_to_teacher',str(fd,'reason')),'رجّع للمعلم'));
@@ -176,8 +197,41 @@ async function catalog(d){
    ...teacherAssignments.map(a=>['معلم',profileName(a.user_id),csLabel(by(d.classSubjects,a.class_subject_id)),action('إلغاء',()=>removeAsync('teacher_assignments',q=>q.eq('user_id',a.user_id).eq('class_subject_id',a.class_subject_id)),true)]),
    ...supervisorAssignments.map(a=>['مشرف',profileName(a.user_id),gradeLabel(by(d.grades,a.grade_id)),action('إلغاء',()=>removeAsync('supervisor_assignments',q=>q.eq('user_id',a.user_id).eq('grade_id',a.grade_id)),true)]),
    ...guardians.map(a=>['ولي أمر',profileName(a.user_id),by(students,a.student_id)?.full_name,action('إلغاء',()=>removeAsync('guardians',q=>q.eq('user_id',a.user_id).eq('student_id',a.student_id)),true)])]),
-  hint(`${enrollments.length} تسجيل طالب، ${examClasses.length} فصل مربوط باختبار.`)));
+  hint(`${enrollments.length} تسجيل طالب، ${examClasses.length} فصل مربوط باختبار.`)),
+ rosterExcelBox(d,students,enrollments,async()=>{await roleHome();document.querySelector('#catalog')?.setAttribute('open','');}));
  return details;
+}
+function rosterExcelBox(d,students,enrollments,refresh){
+ const sel=pick('class_id',d.classes,x=>`${by(d.grades,x.grade_id)?.name||''} / ${x.name} / ${x.program==='arabic'?'عربي':'لغات'}`);
+ const slot=node('div');
+ const cls=()=>by(d.classes,sel.value);
+ function showErrors(list){slot.replaceChildren(node('div',{class:'errorlist'},node('p',{class:'tag'},`اتلغى الاستيراد. صحّح ${list.length} خطأ وحاول تاني:`),node('ul',{class:'list'},list.slice(0,20).map(e=>node('li',{},`السطر ${e.line}: ${e.msg}`))),list.length>20?hint(`...و ${list.length-20} خطأ كمان.`):null));}
+ async function importFile(file){
+  const c=cls();if(!c){addNotice('اختار الفصل الأول.',true);return;}
+  let rows;try{rows=await readExcelRows(file);}catch(err){addNotice(err.message,true);return;}
+  const parsed=parseRoster(rows);
+  if(parsed.fatal){addNotice(parsed.fatal,true);return;}
+  const others=new Set(enrollments.filter(e=>e.year_id===c.year_id&&e.class_id!==c.id).map(e=>e.seat_number));
+  const errors=[...parsed.errors,...parsed.ok.filter(r=>others.has(r.seat)).map(r=>({line:r.line,msg:`رقم الجلوس ${r.seat} موجود في فصل تاني من نفس السنة.`}))];
+  if(errors.length){showErrors(errors);addNotice('اتلغى الاستيراد بسبب أخطاء في الملف.',true);return;}
+  if(!parsed.ok.length){addNotice('مفيش صفوف صالحة في الملف.',true);return;}
+  if(!window.confirm(`استيراد ${parsed.ok.length} طالب للفصل؟ رقم الجلوس الموجود قبل كده في نفس الفصل هيتحدّث اسمه.`)){addNotice('لم يتم الاستيراد.');return;}
+  const res=await rpc('import_roster',{p_class:c.id,p_rows:parsed.ok.map(r=>({seat:r.seat,name:r.name}))});
+  slot.replaceChildren();await refresh();addNotice(`تم الاستيراد: ${res.added} طالب جديد و${res.existing} موجود.`);
+ }
+ async function exportRoster(){
+  const c=cls();if(!c){addNotice('اختار الفصل الأول.',true);return;}
+  const seatSort=new Intl.Collator('ar',{numeric:true});
+  const list=enrollments.filter(e=>e.class_id===c.id&&e.active).sort((a,b)=>seatSort.compare(a.seat_number,b.seat_number));
+  const aoa=[['رقم الجلوس','اسم الطالب'],...list.map(e=>[e.seat_number,by(students,e.student_id)?.full_name||''])];
+  await downloadSheet(`IMTS_${c.name}_${new Date().toISOString().slice(0,10)}.xlsx`,'الطلاب',aoa);
+  addNotice(`تم تنزيل ${aoa.length-1} طالب.`);
+ }
+ return node('details',{},node('summary',{},'قاعدة الطلاب من Excel (استيراد وتصدير)'),
+  hint('صيغة الملف: أول ورقة فيها عمود «رقم الجلوس» وعمود «اسم الطالب»، وأي أعمدة زيادة بتتجاهل. لو الرقم موجود في نفس الفصل الاسم بيتحدّث، ولو في فصل تاني يترفض الملف كله.'),
+  label('الفصل',sel),
+  row(action('تنزيل قاعدة الفصل Excel',exportRoster,true),action('استيراد قاعدة من ملف Excel',()=>pickExcelFile(f=>importFile(f)),true)),
+  slot);
 }
 async function publishPanel(d){
  const [rel,z]=await Promise.all([list('releases'),unwrap(sb.from('imts_settings').select('value').eq('key','school_timezone').maybeSingle())]);
@@ -375,7 +429,8 @@ async function supervisorCatalog(d){
   node('details',{},node('summary',{},'إضافة مادة لفصل'),hint('المادة الجديدة بتتبع الفصل ده فقط. لو عندك اختبار حالي، اطلب من المدير يجهّز كشوفه بعد الإضافة.'),form([c(),...subjectFields()],fd=>saveSubject(fd,str(fd,'class_id')),'إضافة مادة')),
   pickForm('تعديل مادة وحدود الدرجات',d.classSubjects,subjectName,item=>form(subjectFields(item),fd=>saveSubject(fd,item.class_id,item.id))),
   node('details',{},node('summary',{},'تسجيل طالب جديد'),hint('في النسخة التجريبية استخدم اسم وبيانات وهمية بس.'),form([c(),...studentFields()],fd=>saveStudent(fd,str(fd,'class_id')),'تسجيل')),
-  pickForm('تعديل اسم طالب أو رقم جلوسه',enrollments,x=>`${by(students,x.student_id)?.full_name||''} | ${x.seat_number} | ${className(by(d.classes,x.class_id))}`,item=>form(studentFields(by(students,item.student_id)?.full_name,item.seat_number),fd=>saveStudent(fd,item.class_id,item.id))));
+  pickForm('تعديل اسم طالب أو رقم جلوسه',enrollments,x=>`${by(students,x.student_id)?.full_name||''} | ${x.seat_number} | ${className(by(d.classes,x.class_id))}`,item=>form(studentFields(by(students,item.student_id)?.full_name,item.seat_number),fd=>saveStudent(fd,item.class_id,item.id))),
+  rosterExcelBox(d,students,enrollments,async()=>{await roleHome();document.querySelector('#supervisor-catalog')?.setAttribute('open','');}));
 }
 async function supervisorReports(d,sheets){
  const select=pick('report_exam',d.exams,x=>`${x.name} | ${x.term}`),output=node('div');
