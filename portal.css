@@ -1,3 +1,518 @@
 :root{color-scheme:light;--navy:#0a374f;--ink:#15364a;--teal:#096c69;--pale:#eef7f7;--line:#cddde4;background:#f3f7f9;color:var(--ink);font:16px/1.6 system-ui,sans-serif}*{box-sizing:border-box}body{margin:0}a{color:var(--teal);text-underline-offset:3px}button,input,select,textarea{font:inherit}button,input,select,textarea{border-radius:.45rem}button{min-height:42px;padding:.45rem .85rem;background:var(--teal);color:white;border:1px solid transparent;cursor:pointer}button.secondary{background:white;color:var(--navy);border-color:var(--line)}button:disabled{opacity:.55;cursor:not-allowed}input,select,textarea{display:block;min-width:0;width:100%;padding:.55rem .65rem;border:1px solid #96b3bf;background:#fff;color:var(--ink)}:focus-visible{outline:3px solid #d99420;outline-offset:2px}.site-header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;background:var(--navy);padding:.8rem max(1rem,calc((100% - 1140px)/2));color:white;border-bottom:4px solid #dfa62a;gap:.6rem}.site-header a{color:white}.brand{display:flex;align-items:center;gap:.6rem;font-weight:700;text-decoration:none}.brand img{width:42px;height:42px;object-fit:contain}.site-header nav{display:flex;gap:.65rem;align-items:center;flex-wrap:wrap}.site-header .secondary{min-height:35px}main{max-width:1140px;margin:1.5rem auto;padding:0 1rem 2rem}main.narrow{max-width:550px}.panel{background:white;border:1px solid var(--line);border-radius:.75rem;padding:clamp(.9rem,3vw,1.4rem);margin-block:1rem}.panel h2{margin-top:0}h1,h2,h3{line-height:1.35}h1{font-size:clamp(1.45rem,5vw,2.1rem)}h2{font-size:1.25rem}.toolbar,.formgrid{display:flex;flex-wrap:wrap;gap:.65rem;align-items:end}.formgrid>*{flex:1 1 170px}.formgrid>button{flex:0 0 auto}label{font-weight:600;display:block}.stack>*+*{margin-block-start:.8rem}.banner,.notice{background:var(--pale);border:1px solid var(--line);border-inline-start:4px solid var(--teal);padding:.55rem .7rem}.notice:empty{display:none}.notice.error{background:#fff1ed;border-inline-start-color:#a43828}.tag{display:inline-block;padding:.12rem .5rem;border-radius:2rem;background:var(--pale);font-size:.88rem;font-weight:600}.scroll{overflow:auto}table{width:100%;border-collapse:collapse;text-align:start}th,td{text-align:start;padding:.55rem;border-bottom:1px solid var(--line)}td input{min-width:5rem}details{padding:.65rem;border:1px solid var(--line);border-radius:.5rem;margin-block:.55rem}summary{cursor:pointer;font-weight:650}.list{padding-inline-start:1.25rem}.list li{margin:.5rem 0}.hint{color:#436173}.result{max-width:850px;margin:auto}.result h2{border-bottom:2px solid var(--line);padding-bottom:.5rem}.uid{direction:ltr;text-align:left;overflow-wrap:anywhere;font-family:monospace}.compact{max-width:260px}.visually-hidden{position:absolute!important;width:1px;height:1px;clip-path:inset(50%);overflow:hidden;white-space:nowrap}.card-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:.65rem}.card-grid .panel{margin:0}@media print{.site-header,.no-print,#nav,.banner,main>h1{display:none!important}body,main{background:white;padding:0;margin:0}.result{border:none;break-inside:avoid}}
 
 .compact[type=checkbox],input[type=checkbox]{width:auto;display:inline-block;margin-inline-start:.45rem}
+
+/* ===== شهادة IMTS الرسمية ===== */
+.certificate-scroll-viewport {
+    width: 100%;
+    overflow-x: auto;
+    padding-bottom: 8px;
+}
+
+.imts-landscape-cert {
+    position: relative;
+    width: 100%;
+    min-width: 860px;
+    max-width: 1080px;
+    margin: 0 auto 24px;
+    background: linear-gradient(135deg, #fffef9 0%, #fefcf3 50%, #f7fbff 100%);
+    border: 3px solid #0c4a6e;
+    border-radius: 14px;
+    box-shadow: 0 16px 42px rgba(12,74,110,.13);
+    padding: 20px 58px;
+    overflow: hidden;
+}
+
+/* إطار داخلي ذهبي ناعم */
+.imts-landscape-cert::before {
+    content: "";
+    position: absolute;
+    inset: 7px;
+    border: 1.5px solid rgba(217, 119, 6, 0.45);
+    border-radius: 9px;
+    pointer-events: none;
+}
+
+/* الشريط الزخرفي الجانبي الملون (أطفال مبتهجون يرفعون أيديهم بالألوان كما في الشهادة الورقية) */
+.cert-kids-strip {
+    position: absolute;
+    top: 14px;
+    bottom: 14px;
+    width: 34px;
+    background-repeat: repeat-y;
+    background-position: center top;
+    background-size: 28px 136px;
+    opacity: 0.92;
+    pointer-events: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='136' viewBox='0 0 28 136'%3E%3Cg fill='none' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='14' cy='8' r='4' stroke='%230284c7' fill='%23e0f2fe'/%3E%3Cpath d='M14 12v10M14 15L7 9M14 15l7-6M14 22l-5 8M14 22l5 8' stroke='%230284c7'/%3E%3Ccircle cx='14' cy='42' r='4' stroke='%23d97706' fill='%23fef3c7'/%3E%3Cpath d='M14 46v10M14 49L7 43M14 49l7-6M14 56l-5 8M14 56l5 8' stroke='%23d97706'/%3E%3Ccircle cx='14' cy='76' r='4' stroke='%230d9488' fill='%23ccfbf1'/%3E%3Cpath d='M14 80v10M14 83L7 77M14 83l7-6M14 90l-5 8M14 90l5 8' stroke='%230d9488'/%3E%3Ccircle cx='14' cy='110' r='4' stroke='%23e11d48' fill='%23ffe4e6'/%3E%3Cpath d='M14 114v10M14 117l-7-6M14 117l7-6M14 124l-5 8M14 124l5 8' stroke='%23e11d48'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+.strip-right { right: 13px; }
+.strip-left { left: 13px; }
+
+.corner-flower {
+    position: absolute;
+    font-size: 1.55rem;
+    line-height: 1;
+    pointer-events: none;
+    opacity: 0.78;
+}
+.flower-top-right { top: 14px; right: 48px; color: #e11d48; }
+.flower-bottom-right { bottom: 14px; right: 48px; color: #0d9488; }
+.flower-bottom-left { bottom: 14px; left: 48px; color: #d97706; }
+
+.imts-cert-inner {
+    position: relative;
+    z-index: 1;
+}
+
+/* الهيدر الثلاثي المطابق للصورة: يمين I.M.T.S. | وسط اسم المعهد | يسار الشعار الدائري */
+.imts-top-header {
+    display: grid;
+    grid-template-columns: 165px 1fr 145px;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 14px;
+}
+
+.imts-wordmark-right {
+    text-align: right;
+    padding-right: 6px;
+}
+
+.imts-slanted-logo {
+    display: inline-block;
+    font-family: 'Impact', 'Arial Black', sans-serif;
+    font-size: 2.65rem;
+    font-weight: 900;
+    letter-spacing: 1.5px;
+    color: #0c4a6e;
+    transform: skewX(-11deg) rotate(-3deg);
+    text-shadow: 3px 3px 0 #fde68a, 4px 4px 0 rgba(12, 74, 110, 0.16);
+    direction: ltr;
+}
+
+.imts-center-heading {
+    text-align: center;
+}
+
+.imts-kufi-title {
+    font-family: 'Reem Kufi', 'Cairo', sans-serif;
+    font-size: 1.95rem;
+    font-weight: 700;
+    color: #0c4a6e;
+    margin: 0;
+    line-height: 1.32;
+}
+
+.imts-heading-divider {
+    height: 2.5px;
+    max-width: 470px;
+    margin: 7px auto 8px;
+    background: linear-gradient(90deg, transparent, #0c4a6e 18%, #d97706 50%, #0c4a6e 82%, transparent);
+}
+
+.imts-exam-line {
+    font-family: 'Amiri', 'Cairo', serif;
+    font-size: 1.32rem;
+    font-weight: 700;
+    color: #9b292e;
+    line-height: 1.35;
+}
+
+.imts-seal-left {
+    display: flex;
+    justify-content: flex-end;
+    padding-left: 6px;
+}
+
+.seal-ring {
+    width: 96px;
+    height: 96px;
+    border-radius: 50%;
+    padding: 4px;
+    background: #fff;
+    border: 2px solid #d97706;
+    box-shadow: 0 4px 12px rgba(12, 74, 110, 0.12);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.imts-seal-img {
+    width: 84px;
+    height: 84px;
+    object-fit: contain;
+}
+
+/* --- سطر بيانات الطالب: عناوين مطبوعة + كتابة يدوية حقيقية بالقلم الجاف/الحبر --- */
+.imts-handwritten-info-bar {
+    display: flex;
+    align-items: baseline;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 12px 26px;
+    margin: 14px 4px 18px;
+    padding: 10px 16px 8px;
+    background: rgba(255, 255, 255, 0.72);
+    border-radius: 10px;
+}
+
+.info-segment {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 6px;
+}
+
+/* النص المطبوع في الشهادة الورقية */
+.printed-label {
+    font-family: 'Amiri', 'Cairo', serif;
+    font-size: 1.24rem;
+    font-weight: 700;
+    color: #162a45;
+    white-space: nowrap;
+}
+
+.dotted-slot {
+    display: inline-block;
+    border-bottom: 2px dotted #64748b;
+    padding: 0 12px 0;
+    text-align: center;
+    position: relative;
+}
+
+.slot-name { min-width: 295px; }
+.slot-grade { min-width: 100px; }
+.slot-sys { min-width: 92px; }
+
+/* محاكاة خط اليد العربي المصري الطبيعي (خط الرقعة بالقلم الحبر الأزرق) */
+.hand-ink-ar {
+    font-family: 'Aref Ruqaa', cursive, serif;
+    font-weight: 400;
+    font-size: 1.62rem;
+    color: #0e3b94;
+    -webkit-text-stroke: 0.35px rgba(14, 59, 148, 0.75);
+    filter: url(#pen-ink-texture);
+    text-shadow: 0.2px 0.3px 0.6px rgba(14, 59, 148, 0.34);
+    display: inline-flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0 9px;
+    line-height: 1.1;
+    transform: translateY(-3px) skewX(4deg);
+}
+
+.hand-word {
+    display: inline-block;
+    white-space: nowrap;
+}
+
+/* --- الجدول الأفقي المطابق لشهادة المعهد بالألوان --- */
+.imts-horizontal-table-wrap {
+    margin: 6px 0 14px;
+}
+
+.imts-horiz-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: #fff;
+    border: 2.5px solid #0c4a6e;
+}
+
+.imts-horiz-table th,
+.imts-horiz-table td {
+    border: 1.6px solid #1e3a5f;
+    text-align: center;
+    padding: 8px 6px;
+}
+
+/* العمود الأيمن للتسميات المطبوعة */
+.imts-horiz-table .side-label-col {
+    width: 128px;
+    font-family: 'Cairo', sans-serif;
+    font-weight: 700;
+    font-size: 0.94rem;
+    color: #0c4a6e;
+    background: #e8f2fb;
+}
+
+/* شريط كلمة "المواد" العلوي */
+.imts-horiz-table .subjects-top-banner {
+    background: linear-gradient(90deg, #bae6fd 0%, #e0f2fe 52%, #fde68a 100%);
+    color: #0c4a6e;
+    font-family: 'Amiri', 'Cairo', serif;
+    font-size: 1.22rem;
+    font-weight: 700;
+    padding: 5px;
+}
+
+/* رؤوس أسماء المواد */
+.imts-horiz-table .sub-col-head {
+    background: #f0f8ff;
+    color: #0c4a6e;
+    font-weight: 700;
+    font-size: 0.91rem;
+    line-height: 1.3;
+    min-width: 76px;
+}
+
+.imts-horiz-table .sub-col-head:nth-child(even) {
+    background: #ecfdf5;
+    color: #065f46;
+}
+
+/* خلية "المجموع" ذات الإطار المزدوج كما في الشهادة الورقية */
+.imts-horiz-table .total-double-head {
+    background: linear-gradient(135deg, #fef3c7, #fde68a);
+    color: #92400e;
+    font-family: 'Amiri', 'Cairo', serif;
+    font-size: 1.18rem;
+    font-weight: 700;
+    min-width: 98px;
+    box-shadow: inset 0 0 0 3px #fffdf7, inset 0 0 0 5px #0c4a6e;
+}
+
+/* صفوف الدرجة الكبرى والصغرى (مطبوعة بوضوح) */
+.imts-horiz-table .printed-max-row td {
+    background: #ffffff;
+    font-weight: 700;
+    font-size: 1rem;
+    color: #1e3a5f;
+}
+
+.imts-horiz-table .printed-min-row td {
+    background: #f8fafc;
+    font-weight: 700;
+    font-size: 0.95rem;
+    color: #475569;
+}
+
+.imts-horiz-table .total-col-printed {
+    background: #fefce8 !important;
+    color: #92400e !important;
+    font-size: 1.06rem !important;
+}
+
+/* الصف السفلي: درجة الطالب بإطار سميك وأرقام مكتوبة بخط اليد الطبيعي */
+.imts-horiz-table .student-hand-row {
+    border-top: 3.5px solid #0c4a6e;
+    border-bottom: 3.5px solid #0c4a6e;
+}
+
+.imts-horiz-table .student-hand-row td {
+    background: #fffdf4;
+    padding: 6px 5px;
+    border-top: 3px solid #0c4a6e;
+    border-bottom: 3px solid #0c4a6e;
+    vertical-align: middle;
+}
+
+.imts-horiz-table .student-hand-row td:first-child {
+    border-right: 3.5px solid #0c4a6e;
+    background: #e0f2fe;
+    font-size: 1rem;
+}
+
+.imts-horiz-table .student-hand-row td:last-child {
+    border-left: 3.5px solid #0c4a6e;
+    background: #fef3c7;
+}
+
+/* محاكاة كتابة الدرجات بقلم المعلم اليدوي (تباين طبيعي بين كل رقم ورقم) */
+.hand-score-pen {
+    font-family: 'Caveat', 'Playpen Sans Arabic', cursive;
+    font-weight: 700;
+    font-size: 2.25rem;
+    color: #103c94;
+    font-variant-ligatures: contextual;
+    font-feature-settings: "calt" 1;
+    filter: url(#pen-ink-texture);
+    text-shadow: 0 0 0.6px rgba(16, 60, 148, 0.36);
+    display: inline-flex;
+    align-items: baseline;
+    justify-content: center;
+    line-height: 0.98;
+    direction: ltr;
+    position: relative;
+}
+
+.hand-digit {
+    display: inline-block;
+}
+
+.hand-score-pen.full-mark {
+    color: #076649;
+    text-shadow: 0 0 0.6px rgba(7, 102, 73, 0.36);
+}
+
+.hand-score-pen.fail-mark {
+    color: #c41c38;
+    text-shadow: 0 0 0.6px rgba(196, 28, 56, 0.36);
+}
+
+.hand-score-pen.total-pen {
+    font-size: 2.45rem;
+    color: #0f398c;
+    padding-bottom: 5px;
+}
+
+/* شرطة القلم المزدوجة تحت المجموع الكلي كما يفعل المعلم في مصر */
+.total-pen-underline {
+    position: absolute;
+    bottom: -3px;
+    left: -6px;
+    right: -6px;
+    width: calc(100% + 12px);
+    height: 9px;
+    pointer-events: none;
+}
+
+/* البيان الختامي المكتوب بخط اليد */
+.imts-statement-and-honors {
+    text-align: center;
+    margin: 12px 0 8px;
+}
+
+.hand-statement-line {
+    font-family: 'Aref Ruqaa', 'Caveat', cursive, serif;
+    font-size: 1.42rem;
+    font-weight: 400;
+    color: #0e3b94;
+    -webkit-text-stroke: 0.3px rgba(14, 59, 148, 0.7);
+    filter: url(#pen-ink-texture);
+    text-shadow: 0.2px 0.3px 0.55px rgba(14, 59, 148, 0.32);
+    transform: skewX(3.5deg) rotate(-0.4deg);
+    margin-bottom: 4px;
+}
+
+.cert-honors-strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+}
+
+.honor-seal-chip {
+    background: linear-gradient(135deg, #fffbeb, #fef3c7);
+    color: #b45309;
+    border: 1.5px solid #f59e0b;
+    padding: 3px 13px;
+    border-radius: 99px;
+    font-size: 0.81rem;
+    font-weight: 700;
+}
+
+/* التذييل السفلي: يمين QR | يسار الختم المستطيل المائل والإدارة والتوقيع */
+.imts-bottom-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 20px;
+    margin-top: 10px;
+    padding-top: 6px;
+}
+
+.qr-verify-block {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-align: right;
+}
+
+.qr-canvas-box {
+    width: 76px;
+    height: 76px;
+    padding: 4px;
+    background: #fff;
+    border: 1.5px solid #0c4a6e;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.qr-canvas-box img,
+.qr-canvas-box canvas {
+    max-width: 100%;
+    max-height: 100%;
+}
+
+.qr-verify-text {
+    font-size: 0.75rem;
+    color: #435d77;
+    line-height: 1.45;
+}
+
+.qr-code-serial {
+    font-family: monospace;
+    font-weight: 700;
+    color: #0c4a6e;
+    background: #e0f2fe;
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-size: 0.8rem;
+    direction: ltr;
+    display: inline-block;
+}
+
+.imts-stamp-signature-area {
+    display: flex;
+    align-items: flex-end;
+    gap: 14px;
+    position: relative;
+}
+
+/* الختم المستطيل المائل المطابق لختم المعهد في الصورة */
+.tilted-institute-stamp {
+    border: 2px solid rgba(29, 78, 216, 0.72);
+    outline: 1px solid rgba(29, 78, 216, 0.45);
+    outline-offset: -4px;
+    color: rgba(29, 78, 216, 0.82);
+    padding: 5px 16px;
+    border-radius: 4px;
+    text-align: center;
+    transform: rotate(-15deg) translateY(-4px);
+    font-family: 'Aref Ruqaa', serif;
+    background: rgba(239, 246, 255, 0.35);
+    pointer-events: none;
+}
+
+.tilted-institute-stamp span {
+    display: block;
+    font-size: 0.98rem;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.tilted-institute-stamp small {
+    display: block;
+    font-size: 0.72rem;
+    font-weight: 700;
+}
+
+.admin-sign-col {
+    text-align: center;
+    min-width: 160px;
+}
+
+.admin-sign-label {
+    font-family: 'Aref Ruqaa', 'Cairo', serif;
+    font-weight: 700;
+    font-size: 1.05rem;
+    margin: 0 0 2px;
+    color: #0c4a6e;
+}
+
+.signature-img {
+    width: 138px;
+    max-height: 62px;
+    object-fit: contain;
+}
+
+/* طباعة الشهادة على ورقة A4 عرضية واحدة كاملة */
+@media print{
+ @page{size:A4 landscape;margin:5mm}
+ .certificate-scroll-viewport{overflow:visible!important;padding:0!important}
+ .imts-landscape-cert{box-shadow:none!important;margin:0 auto!important;min-width:0!important}
+ .imts-landscape-cert,.imts-landscape-cert *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
+}
