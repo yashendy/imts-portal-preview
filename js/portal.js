@@ -381,7 +381,9 @@ async function verify(){
  const request=new URLSearchParams(location.search).get('certificate')||'';
  const ref=input('certificate',{dir:'ltr',maxlength:36,value:request,autocomplete:'off',autocapitalize:'characters',spellcheck:'false'});
  const publicCheck=async (id,name='verify_certificate',arg='p_id')=>{
-  const v=await rpc(name,{[arg]:id});
+  const {data:v,error,status}=await sb.rpc(`imts_${name}`,{[arg]:id});
+  if(status===429){addNotice('وصلت المطابقة للحد المؤقت من المحاولات. جرّب تاني بعد دقيقة.',true);return;}
+  if(error){addNotice('المطابقة مش متاحة دلوقتي. جرّب تاني بعد شوية.',true);return;}
   if(!v){addNotice('مش لقينا شهادة بهذا المعرّف. اتأكد من الرقم المطبوع أسفل الشهادة.',true);return;}
   if(!v.valid){addNotice('الشهادة دي غير متاحة للمطابقة حالياً. راجع إدارة المعهد.',true);return;}
   const total=+v.total_max?Math.round(+v.total_obtained/+v.total_max*1000)/10:0;
