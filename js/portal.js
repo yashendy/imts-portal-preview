@@ -215,12 +215,11 @@ async function roleHome(){
 }
 // --- الشهادة الرسمية بتصميم المعهد (A4 عرضية) ---
 function seededJitter(seed,step){let h=2166136261;const src=String(seed)+':'+step;for(let i=0;i<src.length;i++){h^=src.charCodeAt(i);h=Math.imul(h,16777619);}return ((h>>>0)%1000)/1000;}
-const arDigits=v=>String(v).replace(/[0-9]/g,d=>'٠١٢٣٤٥٦٧٨٩'[+d]);
 function handWords(text,seed){return String(text||'').trim().split(/\s+/).filter(Boolean).map((w,i)=>{
  const dy=((seededJitter(seed,i*3+1)-.55)*3.4).toFixed(2),rot=((seededJitter(seed,i*3+2)-.55)*3.8).toFixed(2),op=(.9+seededJitter(seed,i*3+3)*.09).toFixed(2);
  return node('span',{class:'hand-word',style:`transform:translateY(${dy}px) rotate(${rot}deg);opacity:${op}`},w);});}
 function handScore(val,cell,seed,pen='',total=false){
- const str=val==='غ'||val==='—'?val:arDigits(val);
+ const str=val==="غ"||val==="—"?val:String(val);
  const dx=((seededJitter(seed,cell*11+1)-.5)*6).toFixed(1),dy=((seededJitter(seed,cell*11+2)-.5)*3).toFixed(1),rot=((seededJitter(seed,cell*11+3)-.52)*6.4).toFixed(2);
  const parts=(str==='غ'||str==='—')?[str]:[...str].map((ch,d)=>{
   const ddy=((seededJitter(seed,cell*31+d*7+1)-.5)*3.2).toFixed(2),drot=((seededJitter(seed,cell*31+d*7+2)-.5)*7.5).toFixed(2),sc=(.94+seededJitter(seed,cell*31+d*7+3)*.13).toFixed(2);
@@ -244,7 +243,7 @@ function certificateView(result){
  });
  const pct=tMax?Math.round(tGot/tMax*1000)/10:0;
  const track=r.program==='languages'?'لغات':'عربي';
- const statement=failed===0&&pct>=50?`الطالب / ${r.student_name} — اجتاز الاختبارات بنجاح وحصل على تقدير عام : (${appreciation(pct)} — ${arDigits(pct)}%)`:`الطالب / ${r.student_name} — النسبة الحالية (${arDigits(pct)}%) • يوصى بمتابعة المواد الداعمة`;
+ const statement=failed===0&&pct>=50?`الطالب / ${r.student_name} — اجتاز الاختبارات بنجاح وحصل على تقدير عام : (${appreciation(pct)} — ${String(pct)}%)`:`الطالب / ${r.student_name} — النسبة الحالية (${String(pct)}%) • يوصى بمتابعة المواد الداعمة`;
  const td=(cls,...parts)=>node('td',{class:cls},parts);
  const trow=(cls,label,vals)=>node('tr',{class:cls},td('side-label-col',label),vals);
  const cert=node('div',{class:'certificate-scroll-viewport'},node('div',{class:'imts-landscape-cert',id:'official-certificate-paper'},
@@ -400,4 +399,4 @@ async function supervisorReports(d,sheets){
     perStudent.size?table(['الطالب','رقم الجلوس','أسباب تنبيه المتابعة'],Array.from(perStudent.values(),x=>[by(students,x.e.student_id)?.full_name,x.e.seat_number,x.flags.join('، ')])):hint('مفيش تنبيهات في الكشوف المختارة.'));
    addNotice('تم تحديث التقرير.');
   },'عرض التقرير'),output);
-}
+  }
