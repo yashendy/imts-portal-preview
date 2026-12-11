@@ -314,6 +314,16 @@ function handScore(val,cell,seed,pen='',total=false){
   for(const d of ['M3 4 Q 40 1.5, 77 3.5','M7 8.2 Q 42 6.2, 73 7.8']){const path=document.createElementNS(ns,'path');path.setAttribute('d',d);path.setAttribute('stroke','currentColor');path.setAttribute('stroke-width','1.8');path.setAttribute('fill','none');path.setAttribute('stroke-linecap','round');path.setAttribute('opacity','.8');svg.append(path);}span.append(svg);}
  return span;
 }
+// The approved printed background has fixed headings and max/pass marks.
+// Match by subject identity, not by the database's sort order.
+const printedSubjectSlots=[['اللغة العربية',50,25],['اللغة الانجليزية',30,15],['الرياضيات',30,15],['التربية الدينية',20,10],['اكتشف',20,10],['المستوى الرفيع',20,10]];
+function orderPrintedSubjects(result){
+ const subjects=result?.subjects;
+ if(!Array.isArray(subjects)||subjects.length!==printedSubjectSlots.length)return null;
+ const norm=(name)=>String(name||'').normalize('NFKC').replace(/[أإآ]/g,'ا').replace(/[\u064B-\u065F\u0640]/g,'').trim().replace(/\s+/g,' ');
+ const ordered=printedSubjectSlots.map(([name,max,min])=>subjects.filter(s=>norm(s.name_ar)===norm(name)&&+s.max===max&&+(s.pass_mark??s.max/2)===min));
+ return ordered.every(col=>col.length===1)?ordered.map(col=>col[0]):null;
+}
 function appreciation(pct){return pct>=85?'ممتاز':pct>=75?'جيد جداً':pct>=65?'جيد':pct>=50?'مقبول':'يحتاج متابعة';}
 function certificateView(result){
  const r=result.result,seed=result.certificate_id||r.seat_number||'imts';
@@ -352,7 +362,7 @@ let inkFilterAdded=false;
 function ensureInkFilter(){if(inkFilterAdded)return;inkFilterAdded=true;const wrap=document.createElement('div');wrap.setAttribute('aria-hidden','true');wrap.style.cssText='position:absolute;width:0;height:0;pointer-events:none';
  wrap.innerHTML='<svg width="0" height="0"><defs><filter id="pen-ink-texture" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.06" numOctaves="3" result="noise" seed="7"/><feDisplacementMap in="SourceGraphic" in2="noise" scale="1.25" xChannelSelector="R" yChannelSelector="G"/></filter></defs></svg>';
  document.body.prepend(wrap);}
-function resultView(result){
+function resultView(result,publicCopy=false){
  const r=result.result;
  ensureInkFilter();
  const cert=certificateView(result);
@@ -366,7 +376,10 @@ function resultView(result){
   node('p',{},r.student_name,' • ',r.grade,' / ',r.class,' • رقم الجلوس: ',r.seat_number),
   node('p',{},'معرّف المطابقة: ',node('bdi',{class:'uid'},result.certificate_id)),
   result.verification_code?node('p',{},'كود المطابقة المختصر: ',node('bdi',{class:'uid'},displayCode(result.verification_code))):null,
-  row(node('a',{href:`verify.html?certificate=${encodeURIComponent(result.certificate_id)}`},'مطابقة نتيجة الشهادة'),zoom,action('طباعة أو حفظ PDF بالشهادة',()=>{window.print();addNotice('اختار "حفظ كـ PDF" من نافذة الطباعة، والشهادة هتطلع كاملة على ورقة A4 عرضية.');},true))),
+  row(publicCopy?null:node('a',{href:`verify.html?certificate=${encodeURIComponent(result.certificate_id)}`},'مطابقة نتيجة الشهادة'),zoom,action('طباعة أو حفظ PDF بالشهادة',async()=>{
+   await Promise.all([document.fonts.ready,...[...cert.querySelectorAll('img')].map(img=>img.decode())]);
+   window.print();addNotice('اختار "حفظ كـ PDF" من نافذة الطباعة، والشهادة هتطلع كاملة على ورقة A4 عرضية.');
+  },true))),
   cert];
 }
 async function parentHome(){
@@ -386,6 +399,13 @@ async function verify(){
   if(error){addNotice('المطابقة مش متاحة دلوقتي. جرّب تاني بعد شوية.',true);return;}
   if(!v){addNotice('مش لقينا شهادة بهذا المعرّف. اتأكد من الرقم المطبوع أسفل الشهادة.',true);return;}
   if(!v.valid){addNotice('الشهادة دي غير متاحة للمطابقة حالياً. راجع إدارة المعهد.',true);return;}
+  if(name==='verify_certificate' && v.printed_certificate){
+   const paper=v.printed_certificate, subjects=orderPrintedSubjects(paper.result);
+   if(!subjects){addNotice('الشهادة المطبوعة مش متاحة بالتصميم ده. تواصل مع إدارة المعهد.',true);return;}
+   paper.result={...paper.result,subjects};
+   slot.replaceChildren(node('div',{class:'verify-badge verify-badge-valid no-print'},'شهادة رسمية صحيحة ومعتمدة'),...resultView(paper,true));
+   addNotice('دي نسخة الشهادة من سجل المعهد. قارنها بالنسخة اللي معاك.');return;
+  }
   const total=+v.total_max?Math.round(+v.total_obtained/+v.total_max*1000)/10:0;
   slot.replaceChildren(node('div',{class:'verify-badge verify-badge-valid'},'شهادة رسمية صحيحة ومعتمدة'),
    table(['البيان','سجل المعهد'],[
@@ -395,7 +415,7 @@ async function verify(){
     ['الصف والفصل',`${v.grade||''} / ${v.class||''}`],
     ['الفترة الامتحانية',`${v.exam||''} (${v.year||''})`],
     ['النتيجة المعتمدة',`${v.total_obtained} من ${v.total_max} (${total}% — ${appreciation(total)})`],
-    ['معرّف التحقق',node('bdi',{class:'uid'},v.certificate_id||'')]]));
+    [name==='verify_certificate_code'?'الكود المختصر':'معرّف التحقق',node('bdi',{class:'uid'},name==='verify_certificate_code'?displayCode(id):v.certificate_id||id)]]));
   addNotice('الشهادة مطابقة لسجل المعهد.');
  };
  async function check(id){
@@ -418,7 +438,7 @@ async function verify(){
   if(!result){addNotice('مش لقينا نتيجة متاحة للمعرّف ده في حسابك.',true);return;}slot.replaceChildren(...resultView(result));addNotice('النتيجة مطابقة لسجل المعهد المتاح لحسابك.');
  }
  const lookup=panel(profile?'مطابقة من داخل الحساب':'مطابقة عامة بدون تسجيل دخول',
-  hint(profile?'مفيش استعلام عام عن بيانات الطلاب. لازم تدخل بحساب مخوّل وتستخدم معرّف المطابقة المطبوع أو الكود المختصر.':'امسح رمز QR المطبوع على الشهادة أو اكتب معرّف التحقق أو الكود المختصر (٨ حروف أو أرقام). المطابقة العامة تعرض بيانات الشهادة الأساسية فقط للتأكد من صحتها.'),
+  hint(profile?'مفيش استعلام عام عن بيانات الطلاب. لازم تدخل بحساب مخوّل وتستخدم معرّف المطابقة المطبوع أو الكود المختصر.':'امسح رمز QR المطبوع على الشهادة أو اكتب معرّف التحقق أو الكود المختصر (٨ حروف أو أرقام). رمز QR المطبوع يفتح نسخة الشهادة من سجل المعهد. الكود المختصر يعرض ملخص المطابقة.'),
   form([label('معرّف المطابقة أو الكود المختصر',ref)],fd=>check(str(fd,'certificate')),'تحقق'));
  lookup.classList.add('no-print');
  main('مطابقة نتيجة الشهادة',lookup,slot);
